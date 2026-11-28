@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ekologiya — test</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root{--bg:#0b0b0b;--card:#161616;--line:#3a2f0a;--gold:#f5c518;--txt:#f3f3f3;--mut:#9a9a9a;--ok:#1faa59;--bad:#d64545}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+header{text-align:center;padding:18px 12px 10px;border-bottom:1px solid var(--line)}
+header .u{color:var(--gold);font-weight:800;letter-spacing:.06em;font-size:15px}
+header .s{color:var(--mut);font-size:12px;margin-top:4px}
+main{max-width:560px;margin:0 auto;padding:16px}
+h2{color:var(--gold);margin:8px 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:14px 16px;font-weight:700}
+.btn{background:var(--gold);color:#111;width:100%;margin-top:10px}
+.btn.alt{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+input,select{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#0f0f0f;color:var(--txt);font:inherit;margin-top:8px}
+.opt{display:block;width:100%;text-align:left;background:#101010;color:var(--txt);border:1px solid var(--line);margin-top:10px;font-weight:500;line-height:1.35}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.opt.dim{opacity:.55}
+.q{font-size:18px;line-height:1.4;font-weight:600}
+.top{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-bottom:10px;gap:8px}
+.bar{height:6px;background:#222;border-radius:3px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;background:var(--gold);width:100%}
+.code{font-size:46px;letter-spacing:.2em;text-align:center;color:var(--gold);font-weight:800;margin:6px 0}
+.pl{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #222}
+.pl:last-child{border:0}
+.me{color:var(--gold)}
+.mut{color:var(--mut);font-size:13px}
+.err{color:#ff7777;margin-top:8px;font-size:14px;min-height:18px}
+.msg{font-weight:700;margin:4px 0 8px}
+.msg.ok{color:#4be08a}.msg.bad{color:#ff7777}
+</style>
+</head>
+<body>
+<header>
+  <div class="u">BUXORO DAVLAT TEXNIKA UNIVERSITETI</div>
+  <div class="s">Tuzuvchi: Normamatov A.</div>
+</header>
+<main id="app"></main>
+
+<script>
+/* ===== SAVOLLAR (138 ta) ===== */
+const QUESTIONS = [{"q":"Ekologiya atamasini 1866 yilda fanga birinchi bo'lib kiritgan nemis biolog olimi kim?","o":["Charlz Darvin","V.I. Vernadskiy","Alexander Gumbol't","Ernest Gekkel"],"a":3},{"q":"Ekologiya atamasi yunoncha qaysi so'zlardan tashkil topgan?","o":["Sin va oykos","Autos va logos","Oykos va logos","Bios va sfera"],"a":2},{"q":"Tirik organizmlarning atrof-muhit bilan munosabatlarini tabiat qonuni deb atagan rus olimi kim?","o":["A.N. Beketov","S.I. Vavilov","V.L. Sukachev","K.F. Rul'ye"],"a":3},{"q":"Biosfera atamasini 1802 yilda fanga birinchi marta kiritgan Yevropa tabiatshunosi kim?","o":["Z. Zyuss","E. Gekkel","J.B. Lamark","A. Tensli"],"a":2},{"q":"Biosfera atamasini fanga ikkinchi bora kiritib, uni Yerda tiriklikning maxsus qobig'i deb izohlagan geolog kim?","o":["J.B. Lamark","V.I. Vernadskiy","G. Geksli","Z. Zyuss"],"a":3},{"q":"Biosfera haqidagi mukammal ta'limotning asoschisi bo'lgan akademik kim?","o":["E. Gekkel","N. Sukachev","A. Tensli","V.I. Vernadskiy"],"a":3},{"q":"Noosfera atamasini fanga birinchi bo'lib kiritgan olim kim?","o":["V.I. Vernadskiy","P. Teyyar de Sharden","Le-Rua","E. Gekkel"],"a":2},{"q":"Noosfera konsepsiyasini rivojlantirib, uni jamoa ongi deb ta'riflagan olim kim?","o":["Le-Rua","J.B. Lamark","P. Teyyar de Sharden","A. Tensli"],"a":2},{"q":"Tirik organizmlarning yashash uchun kurash qonuni haqidagi ta'limot muallifi kim?","o":["Charlz Darvin","Ernest Gekkel","J.B. Lamark","K.F. Rul'ye"],"a":0},{"q":"Ayrim turlarning yashab turgan muhiti bilan munosabatini o'rganadigan bo'lim qaysi?","o":["Populyasiyalar ekologiyasi","Biosfera ta'limoti","Autekologiya","Sinekologiya"],"a":2},{"q":"Populyasiyalar tuzilmasi va dinamikasini o'rganadigan ekologiya bo'limi qanday ataladi?","o":["Sinekologiya","Autekologiya","Litosfera ekologiyasi","Populyasiyalar ekologiyasi"],"a":3},{"q":"Biogeotsenoz tuzilishi va turlarning birgalikdagi munosabatlarini o'rganuvchi bo'lim qaysi?","o":["Geoekologiya","Populyasiyalar ekologiyasi","Autekologiya","Sinekologiya"],"a":3},{"q":"Biogenez terminini XIX asr o'rtalarida fanga kiritgan olim kim?","o":["E. Gekkel","H. Gelmgols","G. Geksli","S. Arrenius"],"a":2},{"q":"Chiqindisiz texnologiya atamasini 1950-yillarda fanga kiritgan rus olimlari kimlar?","o":["A.N. Beketov va K.F. Rul'ye","S.I. Vavilov va K.A. Timiryazev","V.I. Vernadskiy va N. Sukachev","N.N. Semyonov va I.V. Petryanov"],"a":3},{"q":"Resurs so'zi fransuz tilidan olinganda qanday ma'noni anglatadi?","o":["Yashash vositasi","Tabiat boyligi","Atrof-muhit muhofazasi","Qayta tiklanuvchi kuch"],"a":0},{"q":"Siklon tozalash qurilmasi nomi qanday lug'aviy ma'noni anglatadi?","o":["Filtrlash va yuvish","Suvli tozalash","Aylanma harakat yoki markazdan qochma ta'sir","Qizdirish va bug'latish"],"a":2},{"q":"Skrubber qurilmasining asosiy funksional ma'nosi nima?","o":["Mexanik elak apparati","Yuqori elektrli tutqich","Quruq haroratda cho'ktirgich","Changli havo va gazlarni yuvuvchi qurilma"],"a":3},{"q":"Biomassa tushunchasi nimani ifodalaydi?","o":["Organizmlar jamoasining hajmi yoki yuzasiga mos umumiy massasini","Faqat o'simliklarning ildiz qismini","Sanoat korxonalarining chiqindilarini","Atmosferadagi gazlar aralashmasini"],"a":0},{"q":"O'zbekistonda aholining qancha foizi toza ichimlik suvini iste'mol qilish imkoniyatiga ega?","o":["Qariyb 40 foizi","Qariyb 90 foizi","Qariyb 20 foizi","Qariyb 75 foizi"],"a":1},{"q":"O'zbekistonda toza ichimlik suvi yetishmovchiligidan eng ko'p qaysi hududlar jabr ko'rmoqda?","o":["Qoraqalpog'iston, Xorazm, Buxoro, Navoiy","Sirdaryo, Toshkent, Samarqand, Navoiy","Samarqand, Qashqadaryo, Surxondaryo, Jizzax","Toshkent, Andijon, Farg'ona, Namangan"],"a":0},{"q":"O'zbekistonda qishloq xo'jalik yerlarining qancha foizi shamol eroziyasiga uchragan?","o":["10 foizdan kamrog'i","90 foizdan ortig'i","25 foiz atrofida","50 foizdan ortig'i"],"a":3},{"q":"O'zbekistonda suv eroziyasiga uchragan qishloq xo'jalik maydonlari qancha?","o":["50 000 gektarga yaqin","3 000 000 gektarga yaqin","800 000 gektarga yaqin","100 000 gektarga yaqin"],"a":2},{"q":"Eroziya natijasida 1 gektar maydondan qancha unumdor tuproq qatlami yo'qotiladi?","o":["200 tonnagacha","80 tonnagacha","5 tonnagacha","1 tonnagacha"],"a":1},{"q":"O'zbekistonda ikkilamchi sho'rlanishga uchragan yerlar maydoni qancha?","o":["100 ming gektar","10 mln gektar","1,5 mln gektardan ortiq","500 ming gektar"],"a":2},{"q":"Toshkent shahrida yiliga qancha maishiy chiqindi hosil bo'ladi?","o":["100 ming tonna atrofida","50 ming tonna atrofida","700 ming tonna atrofida","2 million tonna atrofida"],"a":2},{"q":"O'zbekistonda yiliga qancha chiqindi paydo bo'ladi va ularning qancha qismi zaharli?","o":["1 mln tonna, zaharli emas","10 mln tonna, 10 foizi zaharli","100 mln tonnadan ziyod, yarmi zaharli","500 mln tonna, hammasi zaharli"],"a":2},{"q":"O'zbekistonda to'planib qolgan chiqindilarning umumiy miqdori qancha?","o":["2 mlrd tonnadan ziyodroq","500 ming tonna","50 mln tonna","10 mlrd tonna"],"a":0},{"q":"O'zbekistonda chiqindilarning asosiy miqdori (1,3 mlrd t) qaysi soha ulushiga to'g'ri keladi?","o":["Yengil va oziq-ovqat sanoatiga","Tog' jinslarini qazib olish va qayta ishlashga","Qishloq xo'jaligi chorvachiligiga","Maishiy-kommunal xizmat ko'rsatishga"],"a":1},{"q":"Muruntov oltin koni atrofidagi chiqindilar tashlanadigan birinchi maydon qancha?","o":["5 ming 200 gektar","10 ming gektar","1 ming gektar","100 gektar"],"a":0},{"q":"Muruntov oltin konida chiqindilar tashlanadigan ikkinchi maydon qancha yer egallagan?","o":["6 ming 200 gektar","500 gektar","2 ming gektar","15 ming gektar"],"a":0},{"q":"Navoiyazot kombinatidan chiqadigan zaharli chiqindilar hajmi qancha?","o":["50 ming m3","5 ming m3","570 ming m3","10 mln m3"],"a":2},{"q":"Zafarobod ma'dan qazib olish markaziy boshqarmasi uran qazishni qancha maydonda olib bormoqda?","o":["5 ming gektar","20 ming gektar","170 ming gektar","500 ming gektar"],"a":2},{"q":"Yer yuzida yashayotgan aholining qancha qismi ekologik jihatdan xavfli mintaqalarda yashaydi?","o":["100 millioni","3 milliardi","50 millioni","1,1 milliardi"],"a":3},{"q":"O'zbekiston aholisining qancha qismi ekologik xavfli hududlarda istiqomat qilmoqda?","o":["10 foizi","Yarmidan ko'prog'i","Barcha aholisi","5 foizi"],"a":1},{"q":"Dunyo okeani yuzasining qancha qismi neft pardasi bilan qoplangan?","o":["1/3 qismi","Yarmi","1/10 qismi","Kichik bir qismi"],"a":0},{"q":"Atmosferadagi is gazi (CO) fotosintez jarayoni tufayli nimaga aylantiriladi?","o":["Azotga","Kislorodga","Metanga","Vodorodga"],"a":1},{"q":"Atmosferaga chiqarilayotgan ifloslanishning qancha qismi antropogen omillar hisobiga to'g'ri keladi?","o":["1/5 qismi","1/10 qismi","100 foizi","2/3 qismi"],"a":3},{"q":"Atmosferada ozon qatlami qaysi balandlikda maksimum konsentratsiyaga etadi?","o":["100 km balandlikda","2-5 km balandlikda","20-25 km balandlikda","50-80 km balandlikda"],"a":2},{"q":"Ozon gazini 1785 yilda birinchi marta kashf etgan fizik olim kim?","o":["V. Vernadskiy","E. Gekkel","Van-Marum","A. Lavuazye"],"a":2},{"q":"Ozon tuynugi dastlab 1985 yilda qaysi hudud ustida kuzatilgan?","o":["Yevropa ustida","Arktika ustida","Avstraliya ustida","Antarktida ustida"],"a":3},{"q":"Taza atmosfera havosi tarkibida azot gazining hajmiy ulushi qancha?","o":["0,95 foiz","78,1 foiz","0,03 foiz","20,9 foiz"],"a":1},{"q":"Toza atmosfera havosi tarkibida kislorod gazining hajmiy ulushi qancha?","o":["78,1 foiz","20,9 foiz","0,03 foiz","1,0 foiz"],"a":1},{"q":"Toza atmosfera havosi tarkibida argon va inert gazlar ulushi qancha?","o":["20,9 foiz","0,95 foiz","5,0 foiz","78,1 foiz"],"a":1},{"q":"Toza atmosfera havosi tarkibida karbonat angidrid gazi ulushi qancha?","o":["78,1 foiz","1,0 foiz","20,9 foiz","0,03 foiz"],"a":3},{"q":"Atmosferaning ob-havo va iqlimni belgilaydigan quyi qatlami qaysi?","o":["Stratosfera","Mezosfera","Troposfera","Termosfera"],"a":2},{"q":"Atmosferaga har yili qancha miqdorda chang va SO2 chiqariladi?","o":["500 mln t chang va 500 mln t SO2","200 mln t chang va 210 mln t SO2","1 mln t chang va 5 mln t SO2","10 mln t chang va 10 mln t SO2"],"a":1},{"q":"Bir kishi o'rtacha bir sutkada qancha havo bilan nafas oladi?","o":["5 kg havo bilan","100 kg havo bilan","1 kg havo bilan","25 kg havo bilan"],"a":3},{"q":"Oltingugurt dioksidi (SO2) ning havoda ruxsat etilgan chegaraviy konsentratsiyasi (RECHK) qancha?","o":["10,0 mg/m3","3,0 mg/m3","0,008 mg/m3","0,05 mg/m3"],"a":3},{"q":"Uglerod oksidi (CO) ning havodagi RECHK miqdori qancha?","o":["0,05 mg/m3","50,0 mg/m3","0,0003 mg/m3","3,0 mg/m3"],"a":3},{"q":"Azot dioksidi (NO2) ning havodagi RECHK miqdori qancha?","o":["0,04 mg/m3","10,0 mg/m3","0,5 mg/m3","3,0 mg/m3"],"a":0},{"q":"Vodorod sulfid (H2S) ning havodagi RECHK miqdori qancha?","o":["0,008 mg/m3","0,05 mg/m3","5,0 mg/m3","1,0 mg/m3"],"a":0},{"q":"Ftor birikmalarining havodagi RECHK miqdori qancha?","o":["1,0 mg/m3","0,02 mg/m3","0,5 mg/m3","3,0 mg/m3"],"a":1},{"q":"Qo'rg'oshin birikmalarining havodagi RECHK miqdori qancha?","o":["0,0003 mg/m3","0,1 mg/m3","0,05 mg/m3","1,0 mg/m3"],"a":0},{"q":"Anorganik changlarning atmosfera havosidagi RECHK miqdori qancha?","o":["0,05 mg/m3","5,0 mg/m3","10,0 mg/m3","0,001 mg/m3"],"a":0},{"q":"Bir gektar daraxtzor barglari atmosferani qancha ammiak va SO2 dan tozalaydi?","o":["50 t ammiak va 10 t SO2 dan","1 t ammiak va 1 t SO2 dan","100 t ammiak va 500 t SO2 dan","2 t ammiak va 80 t SO2 dan"],"a":0},{"q":"30 tup archa necha kishini sof kislorod bilan ta'minlaydi?","o":["50 kishini","10 kishini","1 kishini","100 kishini"],"a":0},{"q":"1 gektar archazor necha kishini sof kislorod bilan ta'minlay oladi?","o":["10 kishini","50 kishini","1000 kishini","300 kishini"],"a":3},{"q":"Archazorlar havosi sanoat shaharlari havosiga qaraganda necha marotaba tozaroq?","o":["50 marotaba","10 marotaba","200 marotaba","2 marotaba"],"a":2},{"q":"O'zbekiston Respublikasi Konstitutsiyasi qachon qabul qilingan?","o":["1992 yil 9 dekabrda","1993 yil 6 mayda","1992 yil 8 dekabrda","1991 yil 1 sentabrda"],"a":2},{"q":"O'zbekiston Respublikasining Tabiatni muhofaza qilish to'g'risidagi Qonuni qachon qabul qilingan?","o":["1996 yil 27 dekabrda","1992 yil 9 dekabrda","2000 yil 31 avgustda","1992 yil 8 dekabrda"],"a":1},{"q":"O'zbekiston Respublikasining Davlat sanitariya nazorati to'g'risidagi Qonuni qachon qabul qilingan?","o":["1997 yil 25 aprelda","1992 yil 3 iyulda","1992 yil 9 dekabrda","1993 yil 6 mayda"],"a":1},{"q":"O'zbekiston Respublikasining Suv va suvdan foydalanish to'g'risidagi Qonuni qachon qabul qilingan?","o":["1996 yil 27 dekabrda","1999 yil 15 aprelda","1992 yil 3 iyulda","1993 yil 6 mayda"],"a":3},{"q":"O'zbekiston Respublikasining Alohida muhofaza qilinadigan tabiiy hududlar to'g'risidagi Qonuni qachon qabul qilingan?","o":["1992 yil 9 dekabrda","2000 yil 31 avgustda","1997 yil 26 dekabrda","1993 yil 7 mayda"],"a":3},{"q":"O'zbekiston Respublikasining Atmosfera havosini muhofaza qilish to'g'risidagi Qonuni qachon qabul qilingan?","o":["1992 yil 9 dekabrda","1993 yil 6 mayda","1999 yil 15 aprelda","1996 yil 27 dekabrda"],"a":3},{"q":"O'zbekiston Respublikasining Energiyadan oqilona foydalanish to'g'risidagi Qonuni qachon qabul qilingan?","o":["1997 yil 25 aprelda","1996 yil 27 dekabrda","1992 yil 3 iyulda","2000 yil 31 avgustda"],"a":0},{"q":"O'zbekiston Respublikasining O'simliklar dunyosini muhofaza qilish va undan foydalanish to'g'risidagi Qonuni qachon qabul qilingan?","o":["1993 yil 6 mayda","1997 yil 26 dekabrda","1999 yil 15 aprelda","1992 yil 9 dekabrda"],"a":1},{"q":"O'zbekiston Respublikasining Hayvonot dunyosini muhofaza qilish va undan foydalanish to'g'risidagi Qonuni qachon qabul qilingan?","o":["1996 yil 27 dekabrda","1997 yil 26 dekabrda","2000 yil 31 avgustda","1992 yil 9 dekabrda"],"a":1},{"q":"O'zbekiston Respublikasining O'rmon to'g'risidagi Qonuni qachon qabul qilingan?","o":["1999 yil 15 aprelda","1997 yil 26 dekabrda","1992 yil 9 dekabrda","1993 yil 6 mayda"],"a":0},{"q":"O'zbekistonda jamoatchilik asosida tashkil etilgan ekologik harakat qaysi?","o":["Yashillar partiyasi","YUNEP dasturi","Ekosan harakati","Grinpis harakati"],"a":2},{"q":"BMTning atrof-muhitni muhofaza qilish dasturi (YUNEP) bosh qarorgohi qayerda joylashgan?","o":["Parij shahri, Fransiya","Nyu-York shahri, AQSh","Nayrobi shahri, Keniya","Jeneva shahri, Shveysariya"],"a":2},{"q":"Butun dunyo atrof-muhitni himoya qilish kuni qaysi sana deb e'lon qilingan?","o":["22-aprel","8-dekabr","5-iyun","1-sentabr"],"a":2},{"q":"Orol dengizi havzasida ekologik sharoitni yaxshilash dasturi qaysi yili qabul qilingan?","o":["1990 yil may oyida","1994 yil yanvar oyida","2000 yil dekabrda","1985 yil martda"],"a":0},{"q":"Ekologik huquqbuzarlik uchun intizomiy jarima miqdori o'rtacha oylik ish haqining qancha foizidan oshmasligi kerak?","o":["50 foizdan 80 foizgacha","100 foizgacha","5 foizdan 10 foizgacha","20 foizdan 40 foizgacha"],"a":0},{"q":"Ekologik qonunlarni buzganlik uchun Jinoiy Kodeks bo'yicha ozodlikdan mahrum etish muddatlari qancha?","o":["20 yilgacha","15 sutkagacha","1, 4 va 8 oygacha","5 va 10 yilgacha"],"a":3},{"q":"O'zbekistonda atrof-muhit muhofazasiga oid nechta qonun va qonunosti hujjatlar amal qilmoqda?","o":["100 ta qonun va 1000 ta qaror","30 ga yaqin qonun va 350 dan ortiq qonunosti hujjat","5 ta qonun va 10 ta qaror","1 ta qonun va 5 ta qaror"],"a":1},{"q":"Tiklanmaydigan tabiiy resurslar guruhiga nimalar kiradi?","o":["Quyosh va shamol energiyasi","Yer osti boyliklari va foydali qazilmalar","Suv va havo resurslari","O'simliklar va hayvonot dunyosi"],"a":1},{"q":"Tiklanadigan tabiiy resurslar guruhiga nimalar kiradi?","o":["Quyosh va kosmik nurlar","Foydali qazilmalar","Neft, gaz va ko'mir zaxiralari","Tirik mavjudotlar, o'simlik va hayvonlar, tuproq"],"a":3},{"q":"Tugamaydigan tabiiy resurslar guruhiga nimalar kiradi?","o":["Tuproq gumus qatlami","Foydali qazilmalar va neft","Suv, iqlim va kosmik resurslar","O'rmonlar va hayvonot olami"],"a":2},{"q":"Tuproqning zichligi normal sharoitda qancha bo'lishi kerak?","o":["1,20 - 1,35 g/sm3","0,50 - 0,80 g/sm3","5,00 - 6,00 g/sm3","2,50 - 3,00 g/sm3"],"a":0},{"q":"20 sm qalinlikdagi unumdor tuproq hosil bo'lishi uchun tabiat qancha vaqt sarflaydi?","o":["100 yildan 200 yilgacha","2000 yildan 7000 yilgacha","1 yildan 5 yilgacha","50 ming yildan 100 ming yilgacha"],"a":0},{"q":"Dunyodagi suvlarning qancha foizi okeanlarda joylashgan?","o":["10 foizi","25 foizi","50 foizi","94 foizi"],"a":3},{"q":"Bevosita foydalanishga yaroqli ichimlik suvi zaxiralari qancha foizni tashkil etadi?","o":["50 foizni","80 foizni","25 foizni","1 foizdan ham kam"],"a":3},{"q":"Bir tonna cho'yan olish uchun qancha kislorod sarflanadi?","o":["50 m3","5 m3","150 m3","1000 m3"],"a":0},{"q":"Bir tonna po'lat olish uchun qancha kislorod sarflanadi?","o":["3600 m3","150 m3","1 m3","35-70 m3"],"a":3},{"q":"Bir tonna asetilen olish uchun qancha kislorod sarflanadi?","o":["500 m3","150 m3","3600 m3","35 m3"],"a":0},{"q":"Dunyo okeanining umumiy hajmi qancha kub kilometrni tashkil etadi?","o":["100 mln kub km","1 mlrd 370 mln kub km","10 mln kub km","5 mlrd kub km"],"a":1},{"q":"Dunyo okeanining o'rtacha chuqurligi qancha?","o":["10 km","3,7 km","500 metr","1 km"],"a":1},{"q":"Dunyo okeanining eng chuqur botiqligi necha metrni tashkil etadi?","o":["20000 m","11022 m","1500 m","5000 m"],"a":1},{"q":"Okean suvining o'rtacha sho'rligi promillida qanchaga teng?","o":["10 promilli (‰)","0 promilli (‰)","100 promilli (‰)","35 promilli (‰)"],"a":3},{"q":"Chiqindisiz ishlab chiqarishni tashkil etish uchun nechta ilmiy prinsipga amal qilinadi?","o":["100 ta prinsipga","2 ta prinsipga","5 ta prinsipga","10 ta prinsipga"],"a":2},{"q":"1 tonna makulaturadan qancha a'lo sifatli qog'oz olish mumkin?","o":["100 kg","50 kg","1000 kg","750 kg"],"a":3},{"q":"1 m3 yog'och kimyoviy qayta ishlansa qancha sellyuloza olinadi?","o":["10 kg","1000 kg","200 kg","50 kg"],"a":2},{"q":"1 m3 sharak yog'ochidan qancha gugurt chupi olinadi?","o":["50 mln dona","1 mln donadan ziyodroq","100 dona","10 ming dona"],"a":1},{"q":"Yaponiyada sanoat chiqindilarining qancha foizi qayta ishlanadi?","o":["10 foizi","25 foizi","96 foizdan ko'prog'i","50 foizi"],"a":2},{"q":"1 tonna alyuminiy ishlab chiqarish uchun qancha elektr energiyasi sarflanadi?","o":["500 kVt.soat","1 mln kVt.soat","100 kVt.soat","15-16 ming kVt.soat"],"a":3},{"q":"D.I. Mendeleyev chiqindilar haqida qanday mashhur fikrni aytgan?","o":["Barcha chiqindilarni ko'mib tashlash shart","Sanoatda chiqindisiz ishlash imkonsizdir","Kimyoda chiqindilar yo'q, balki foydalanilmagan xomashyo bor xolos","Chiqindilar tabiat uchun foydalidir"],"a":2},{"q":"Artur Klark qattiq chiqindilar haqida nima degan?","o":["Chiqindilar hech qachon ishlatilmaydi","Qattiq chiqindilar – biz nodonligimiz tufayli ishlatmayotgan xomashyodir","Qattiq chiqindilar konlarni ifloslantiradi","Qattiq chiqindilarni yondirish yagona yo'ldir"],"a":1},{"q":"Chang cho'ktirish kameralari o'lchami qancha bo'lgan changlarni tutib qoladi?","o":["100 mkm dan yuqori","0,001 mkm","1 mkm atrofida","0,1 mkm dan kichik"],"a":0},{"q":"Chang cho'ktirish kamerasida havo tezligi 1 m/s bo'lganda tozalash darajasi qancha?","o":["10 foiz","60-80 foiz","100 foiz","5 foiz"],"a":1},{"q":"Changli havoni ho'l usulda yuvish va namlash uchun ishlatiladigan qurilma qaysi?","o":["Gorizontal chang kamerasi","Quruq simli g'alvir","Skrubber","Siklon"],"a":2},{"q":"Forsunkali skrubberda suyuqlik purkash bosimi qancha bo'ladi?","o":["0,001 MPa","10 MPa","0,3 - 0,4 MPa","100 MPa"],"a":2},{"q":"Skrubberlar yordamida havoni changdan tozalash darajasi necha foizgacha yetadi?","o":["40 foizgacha","50 foizgacha","99 foizgacha","10 foizgacha"],"a":2},{"q":"Sorbsiya jarayonida qattiq jism gazni o'ziga yutsa bu jarayon nima deyiladi?","o":["Xemosorbsiya","Adsorbsiya","Absorbsiya","Desorbsiya"],"a":1},{"q":"Sorbsiya jarayonida suyuqlik gazni o'ziga yutsa bu jarayon nima deyiladi?","o":["Filtrlash","Desorbsiya","Absorbsiya","Adsorbsiya"],"a":2},{"q":"Yutib olingan modda adsorbent sirtidan qayta ajralib chiqsa bu jarayon nima deyiladi?","o":["Desorbsiya","Absorbsiya","Adsorbsiya","Xemosorbsiya"],"a":0},{"q":"Rekuperasion qurilmalarda eng ko'p ishlatiladigan gidrofob adsorbent qaysi?","o":["Ohakli tosh","Qum va shag'al","Silikagel","Faollashtirilgan ko'mir"],"a":3},{"q":"Faollashtirilgan ko'mirni rekuperasion qurilmada necha marotabagacha qayta ishlatish mumkin?","o":["10 ming marotabagacha","2 marotaba","10 marotaba","100 marotaba"],"a":2},{"q":"Buxoro viloyatida joylashgan qo'riqxonalar qaysilar?","o":["Qorako'l, Qizilqum, Vardonze","Zomin, Chatqol, Surxon","Nurota, Yozoyovon, Arnasoy","Baday-toqay, Kitob, Hisor"],"a":0},{"q":"Biologik xilma-xillikni saqlash xalqaro konvensiyasi qayerda va qachon qabul qilingan?","o":["Stokgolm, 1972 yilda","Rio-de-Janeyro, 1992 yilda","Kioto, 1998 yilda","Vena, 1985 yilda"],"a":1},{"q":"Sayyoramizda tirik organizmlarning nechta turi tarqalgan?","o":["500 turi","100 ming turi","Qariyb 2,5 mln turi","10 mln turi"],"a":2},{"q":"Tirik organizmlar umumiy sonida o'simliklar qancha ulushni tashkil etadi?","o":["Yarmini","1/100 qismini","90 foizini","1/5 qismini"],"a":3},{"q":"Litosferaning unumdorlik xususiyatiga ega ustki g'ovak qatlami nima deyiladi?","o":["Tuproq","Gidrosfera","Biosfera","Troposfera"],"a":0},{"q":"Tuproqning ustki gumus (chirindi) qatlami qaysi harf bilan belgilanadi?","o":["A qatlami","D qatlami","B qatlami","C qatlami"],"a":0},{"q":"Tuproqda mineral va organik birikmalar to'planadigan qatlam qaysi harf bilan belgilanadi?","o":["C qatlami","K qatlami","B qatlami","A qatlami"],"a":2},{"q":"Tuproq vujudga keladigan ona jins qatlami qaysi harf bilan belgilanadi?","o":["A qatlami","C qatlami","B qatlami","X qatlami"],"a":1},{"q":"Sanoat oqova suvlari deb nimaga aytiladi?","o":["Ichimlik suv tarmoqlariga","Sanoat korxonalarining suyuq chiqindilariga","Yomg'ir va qor suvlariga","Hammom va oshxona suvlariga"],"a":1},{"q":"Atmosfera oqova suvlari qanday hosil bo'ladi?","o":["Yer osti quduqlaridan","Yog'ingarchilik va suv toshqini tufayli","Zavod va fabrikalar faoliyatidan","Uy-ro'zg'or ishlatishidan"],"a":1},{"q":"Uy-ro'zg'or oqova suvlari tarkibida organik moddalar necha foizni tashkil etadi?","o":["58 foizni","10 foizni","95 foizni","1 foizni"],"a":0},{"q":"Oqova suvlarni aerob biokimyoviy tozalashda ishlatiladigan temir-beton rezervuar nima deyiladi?","o":["Aerotenk","Skrubber","Metantenk","Siklon"],"a":0},{"q":"Oqova suvlarni anaerob biokimyoviy tozalashda ishlatiladigan germetik rezervuar nima deyiladi?","o":["Metantenk","Biofiltr","Tindirgich","Aerotenk"],"a":0},{"q":"Qattiq chiqindilarni qayta ishlashning mexanik usulida nima amalga oshiriladi?","o":["Kimyoviy eritish","Maydalash va saralash","Bakteriyalar bilan bijg'itish","Yuqori haroratda kuydirish"],"a":1},{"q":"Buzilgan yerlarni va tuproq qatlamini qayta tiklash jarayoni nima deyiladi?","o":["Rekultivatsiya","Eroziya","Fotosintez","Deflyatsiya"],"a":0},{"q":"Rekultivatsiyaning birinchi bosqichi qanday ataladi?","o":["Kimyoviy rekultivatsiya","Biologik rekultivatsiya","Sanitariya rekultivatsiyasi","Kon-texnik rekultivatsiya"],"a":3},{"q":"Rekultivatsiyaning ikkinchi bosqichi qanday ataladi?","o":["Mexanik rekultivatsiya","Fizik rekultivatsiya","Biologik rekultivatsiya","Kon-texnik rekultivatsiya"],"a":2},{"q":"Biosferadagi hayot uchun xavfli kosmik nurlarni tutib qoluvchi ekran qaysi?","o":["Troposfera qatlami","Suv bug'i","Bulutlar qatlami","Ozon qalqoni"],"a":3},{"q":"Freon va xlorftoruglevodorodlar birinchi navbatda qaysi ozonli tuzilishga zarar yetkazadi?","o":["Tuproq gumusiga","Ozon qatlamiga","Suv havzalariga","Muzliklarga"],"a":1},{"q":"Tutun va tuman aralashmasidan hosil bo'ladigan zaharli tuman nima deyiladi?","o":["Bo'ron","Smog","Garmsel","Absorbsiya"],"a":1},{"q":"1952 yil dekabrda Angliyaning qaysi shahrida smog tufayli 4 ming kishi halok bo'lgan?","o":["London shahrida","Tokioda","Nyu-Yorkda","Parijda"],"a":0},{"q":"Yog'ingarchilik tarkibida oltingugurt va azot oksidlari bo'lsa u qanday yomg'ir deyiladi?","o":["Ishqoriy yomg'ir","Chuchuk yomg'ir","Kislotali yomg'ir","Iqlimiy yomg'ir"],"a":2},{"q":"Yer sirtida issiqlikning ushlanib qolishi va iqlim isishi hodisasi nima deyiladi?","o":["Radioaktiv ifloslanish","Kislotali yog'in","Ozon teshigi","Issiqxona samarasi (parnik effekti)"],"a":3},{"q":"Buxoro neftni qayta ishlash va Sho'rtan gaz majmualari nima uchun cho'l hududlarida qurilgan?","o":["Ekologik sharoitni yaxshilash va sanoatni aholidan uzoqlashtirish uchun","Faqat yo'l yaqinligi uchun","Xomashyo manbai bo'lmagani uchun","Suv ko'p bo'lgani uchun"],"a":0},{"q":"Bo'yi 25 m li 80-100 yoshli buk daraxti soatiga qancha CO2 yutadi?","o":["100 kg CO2 ni yutadi","50 kg CO2 ni yutadi","10 gramm CO2 ni yutadi","2 kg CO2 ni yutadi"],"a":1},{"q":"Sanoat korxonalarida gazlarni kimyoviy neytrallash tozalash usuli nima deyiladi?","o":["Gravitatsion cho'kish","Mexanik maydalash","Quruq elash","Xemosorbsiya"],"a":3},{"q":"Havoga tarqalayotgan zaharli gazlar konsentratsiyasini kamaytirish uchun dudburonlar qanday quriladi?","o":["Balandroq quriladi","Pastroq quriladi","Yopiq holda quriladi","Yer ostida quriladi"],"a":0},{"q":"Osh tuzi (natriy xlorid) okean suvidagi tuzlarning necha foizini tashkil etadi?","o":["77,8 foizini","10,9 foizini","50 foizini","1 foizini"],"a":0},{"q":"Magniy xlorid okean suvidagi tuzlarning necha foizini tashkil etadi?","o":["90 foizini","77,8 foizini","10,9 foizini","2 foizini"],"a":2},{"q":"Tabiat iqtisodiyoti tushunchasi ekologiyada nimani anglatadi?","o":["Tirik organizmlar va atrof-muhit o'rtasidagi munosabatlarga miqdoriy yondashuvni","Faqat sanoat korxonalari daromadini","Bozordagi mahsulot narxlarini","Bank tizimidagi pullarni"],"a":0},{"q":"Chiqindisiz texnologiyalar yaratish bo'yicha termodinamikaning ikkinchi qonuni nimani ko'rsatadi?","o":["Nazariy jihatdan 100% chiqindisiz texnologiyani yaratish mumkinligini","Faqat elektr energiyasi yo'qolishini","Jarayonlar tezligini stop qilishni","Hech qachon chiqindisiz texnologiya bo'lmasligini"],"a":3}];
+
+/* ===== FIREBASE ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyB3PTawmpR0R4zF-DJk53maH3e9pO05z2Q",
+  authDomain: "test-69cbc.firebaseapp.com",
+  databaseURL: "https://test-69cbc-default-rtdb.firebaseio.com",
+  projectId: "test-69cbc",
+  storageBucket: "test-69cbc.firebasestorage.app",
+  messagingSenderId: "639618383684",
+  appId: "1:639618383684:web:0c0dbd8a82cf4df2b6a111"
+};
+let db = null, offset = 0;
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.database();
+  db.ref(".info/serverTimeOffset").on("value", s => { offset = s.val() || 0; });
+} catch (e) { console.error(e); }
+
+/* ===== YORDAMCHILAR ===== */
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const now = () => Date.now() + offset;
+const N = QUESTIONS.length, PARTS = 4, MAXP = 10;
+const me = { id: "p" + Math.random().toString(36).slice(2, 9) };
+const room = {};
+let R = null;
+
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const getName = () => { try { return localStorage.getItem("qname") || ""; } catch (e) { return ""; } };
+const setName = n => { try { localStorage.setItem("qname", n); } catch (e) {} };
+function partRange(p) {
+  if (!p) return [0, N];
+  const size = Math.ceil(N / PARTS);
+  return [(p - 1) * size, Math.min(N, p * size)];
+}
+function partOptions() {
+  let h = `<option value="0">Hammasi (${N} ta savol)</option>`;
+  for (let p = 1; p <= PARTS; p++) { const [a, b] = partRange(p); if (b > a) h += `<option value="${p}">${p}-qism (${b - a} ta savol)</option>`; }
+  return h;
+}
+function err(m) { const e = $("#er"); if (e) e.textContent = m; }
+
+function cleanup() {
+  if (room.timer) clearInterval(room.timer);
+  if (room.ref && room.cb) room.ref.off("value", room.cb);
+  Object.keys(room).forEach(k => delete room[k]);
+  R = null;
+}
+
+/* ===== BOSH SAHIFA ===== */
+function home(msg) {
+  cleanup();
+  app.innerHTML = `
+  <h2>Ekologiya testi</h2>
+  <div class="card">
+    <label class="mut">Ismingiz</label>
+    <input id="nm" maxlength="20" placeholder="Ism familiya" value="${esc(getName())}">
+    <div class="err" id="er">${msg ? esc(msg) : ""}</div>
+  </div>
+  <div class="card">
+    <b>Yakka ishlash</b>
+    <select id="sp">${partOptions()}</select>
+    <button class="btn" id="bs">Boshlash</button>
+  </div>
+  <div class="card">
+    <b>Jamoaviy musobaqa</b>
+    <div class="mut">Ko'pi bilan ${MAXP} kishi</div>
+    <select id="hp">${partOptions()}</select>
+    <select id="ht">
+      <option value="15">Har savolga 15 soniya</option>
+      <option value="20" selected>Har savolga 20 soniya</option>
+      <option value="30">Har savolga 30 soniya</option>
+      <option value="45">Har savolga 45 soniya</option>
+    </select>
+    <button class="btn" id="bh">Xona ochish</button>
+    <input id="cd" inputmode="numeric" maxlength="4" placeholder="Xona kodi (4 ta raqam)">
+    <button class="btn alt" id="bj">Xonaga kirish</button>
+  </div>`;
+  $("#bs").onclick = () => solo(+$("#sp").value);
+  $("#bh").onclick = () => {
+    const n = $("#nm").value.trim();
+    if (!n) return err("Avval ismingizni kiriting");
+    createRoom(n, +$("#hp").value, +$("#ht").value);
+  };
+  $("#bj").onclick = () => {
+    const n = $("#nm").value.trim();
+    if (!n) return err("Avval ismingizni kiriting");
+    joinRoom(n, $("#cd").value.trim());
+  };
+}
+
+/* ===== YAKKA REJIM ===== */
+function solo(p) {
+  const [a, b] = partRange(p);
+  const order = shuffle([...Array(b - a).keys()].map(i => i + a));
+  let i = 0, score = 0, locked = false;
+  function show() {
+    if (i >= order.length) return soloResult();
+    locked = false;
+    const Q = QUESTIONS[order[i]];
+    const perm = shuffle(Q.o.map((_, k) => k));
+    app.innerHTML = `
+    <div class="top"><span>Savol ${i + 1}/${order.length}</span><span>To'g'ri: ${score}</span></div>
+    <div class="bar"><i style="width:${(i / order.length) * 100}%"></i></div>
+    <div class="card"><div class="q">${esc(Q.q)}</div>
+    ${perm.map(k => `<button class="opt" data-k="${k}">${esc(Q.o[k])}</button>`).join("")}</div>
+    <button class="btn alt" id="bx">Chiqish</button>`;
+    $("#bx").onclick = () => home();
+    app.querySelectorAll(".opt").forEach(btn => btn.onclick = () => {
+      if (locked) return; locked = true;
+      const k = +btn.dataset.k;
+      app.querySelectorAll(".opt").forEach(x => { if (+x.dataset.k === Q.a) x.classList.add("ok"); });
+      if (k === Q.a) score++; else btn.classList.add("bad");
+      setTimeout(() => { i++; show(); }, 900);
+    });
+  }
+  function soloResult() {
+    const pc = Math.round((score / order.length) * 100);
+    app.innerHTML = `<h2>Natija</h2><div class="card"><div class="code" style="letter-spacing:0">${score}/${order.length}</div><div class="mut" style="text-align:center">${pc}% to'g'ri javob</div></div>
+    <button class="btn" id="ag">Qayta ishlash</button><button class="btn alt" id="hm">Bosh sahifa</button>`;
+    $("#ag").onclick = () => solo(p);
+    $("#hm").onclick = () => home();
+  }
+  show();
+}
+
+/* ===== JAMOAVIY REJIM: XONA ===== */
+async function createRoom(n, part, T) {
+  if (!db) return err("Firebase bilan ulanib bo'lmadi");
+  setName(n);
+  try {
+    for (let t = 0; t < 6; t++) {
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      const res = await db.ref("rooms/" + code).transaction(cur =>
+        cur === null ? { host: me.id, part, T, phase: "lobby", created: Date.now(), players: { [me.id]: { name: n } } } : undefined);
+      if (res.committed) return enter(code);
+    }
+    err("Xona yaratib bo'lmadi, qayta urinib ko'ring");
+  } catch (e) { err("Xato: " + e.message); }
+}
+async function joinRoom(n, code) {
+  if (!db) return err("Firebase bilan ulanib bo'lmadi");
+  if (!/^\d{4}$/.test(code)) return err("Xona kodi 4 ta raqamdan iborat");
+  try {
+    const r = (await db.ref("rooms/" + code).once("value")).val();
+    if (!r) return err("Bunday xona topilmadi");
+    if (r.phase !== "lobby") return err("O'yin allaqachon boshlangan");
+    if (Object.keys(r.players || {}).length >= MAXP) return err("Xona to'lgan (" + MAXP + " kishi)");
+    setName(n);
+    await db.ref(`rooms/${code}/players/${me.id}`).set({ name: n });
+    enter(code);
+  } catch (e) { err("Xato: " + e.message); }
+}
+function enter(code) {
+  cleanup();
+  room.code = code;
+  room.base = "rooms/" + code;
+  room.perm = {};
+  room.ref = db.ref(room.base);
+  db.ref(`${room.base}/players/${me.id}`).onDisconnect().remove();
+  room.ref.once("value").then(s => { if (s.val() && s.val().host === me.id) room.ref.onDisconnect().remove(); });
+  room.cb = room.ref.on("value", s => onRoom(s.val()));
+  room.timer = setInterval(tick, 300);
+}
+function leave() {
+  const base = room.base, host = R && R.host === me.id;
+  const inLobby = R && R.phase === "lobby";
+  cleanup();
+  if (db && base) {
+    if (host) db.ref(base).remove();
+    else if (inLobby) db.ref(`${base}/players/${me.id}`).remove();
+  }
+  home();
+}
+
+function onRoom(r) {
+  R = r;
+  if (!r) { const had = room.code; if (had) home("Xona yopildi"); return; }
+  if (r.phase !== "lobby" && !room.released) {
+    room.released = true;
+    db.ref(`${room.base}/players/${me.id}`).onDisconnect().cancel();
+    if (r.host === me.id) room.ref.onDisconnect().cancel();
+  }
+  const key = r.phase + ":" + (r.q || 0);
+  if (r.phase === "lobby") { room.key = ""; drawLobby(r); }
+  else if (r.phase === "question") {
+    if (room.key !== key) { room.key = key; room.choice = null; drawQuestion(r); }
+    updateAnswered(r);
+  } else if (r.phase === "reveal") { if (room.key !== key) { room.key = key; drawReveal(r); } }
+  else if (r.phase === "finished") { if (room.key !== key) { room.key = key; drawFinal(r); } }
+}
+
+function drawLobby(r) {
+  const ids = Object.keys(r.players || {});
+  const isHost = r.host === me.id;
+  const [a, b] = partRange(r.part);
+  app.innerHTML = `
+  <h2>Xona</h2>
+  <div class="card">
+    <div class="mut" style="text-align:center">Xona kodi</div>
+    <div class="code">${room.code}</div>
+    <div class="mut" style="text-align:center">Shu kodni do'stlaringizga yuboring</div>
+  </div>
+  <div class="card">
+    <b>Ishtirokchilar (${ids.length}/${MAXP})</b>
+    ${ids.map(id => `<div class="pl"><span class="${id === me.id ? "me" : ""}">${esc(r.players[id].name)}${id === r.host ? " 👑" : ""}</span></div>`).join("")}
+  </div>
+  <div class="mut">${b - a} ta savol · har savolga ${r.T} soniya</div>
+  ${isHost ? `<button class="btn" id="go">Boshlash</button>` : `<div class="mut" style="margin-top:12px">Xona egasi boshlashini kuting...</div>`}
+  <button class="btn alt" id="lv">Chiqish</button>`;
+  $("#lv").onclick = leave;
+  if (isHost) $("#go").onclick = () => {
+    const [x, y] = partRange(r.part);
+    const order = shuffle([...Array(y - x).keys()].map(i => i + x));
+    room.ref.update({ phase: "question", q: 0, start: now(), order });
+  };
+}
+
+function drawQuestion(r) {
+  const Q = QUESTIONS[r.order[r.q]];
+  const perm = (room.perm[r.q] = room.perm[r.q] || shuffle(Q.o.map((_, k) => k)));
+  app.innerHTML = `
+  <div class="top"><span>Savol ${r.q + 1}/${r.order.length}</span><span id="ac"></span><span id="tm"></span></div>
+  <div class="bar"><i id="tb"></i></div>
+  <div class="card"><div class="q">${esc(Q.q)}</div>
+  ${perm.map(k => `<button class="opt" data-k="${k}">${esc(Q.o[k])}</button>`).join("")}</div>`;
+  app.querySelectorAll(".opt").forEach(btn => btn.onclick = () => answer(+btn.dataset.k, btn));
+}
+function answer(k, btn) {
+  if (!R || R.phase !== "question" || room.choice !== null) return;
+  const el = now() - R.start;
+  if (el > R.T * 1000) return;
+  room.choice = k;
+  app.querySelectorAll(".opt").forEach(x => x.classList.add(x === btn ? "sel" : "dim"));
+  room.ref.child(`answers/${R.q}/${me.id}`).set({ c: k, t: el });
+}
+function updateAnswered(r) {
+  const el = $("#ac"); if (!el) return;
+  const got = Object.keys((r.answers && r.answers[r.q]) || {}).length;
+  el.textContent = `Javob berdi: ${got}/${Object.keys(r.players || {}).length}`;
+  const mine = r.answers && r.answers[r.q] && r.answers[r.q][me.id];
+  if (mine && room.choice === null) {
+    room.choice = mine.c;
+    app.querySelectorAll(".opt").forEach(x => x.classList.add(+x.dataset.k === mine.c ? "sel" : "dim"));
+  }
+}
+
+function scores(r) {
+  const out = Object.keys(r.players || {}).map(id => ({ id, name: r.players[id].name, score: 0 }));
+  const last = r.phase === "finished" ? r.order.length - 1 : r.q;
+  const upto = r.phase === "question" ? r.q - 1 : last;
+  for (let q = 0; q <= upto; q++) {
+    const A = (r.answers && r.answers[q]) || {};
+    const Q = QUESTIONS[r.order[q]];
+    out.forEach(p => {
+      const x = A[p.id];
+      if (x && x.c === Q.a) p.score += 500 + Math.round(500 * Math.max(0, 1 - x.t / (r.T * 1000)));
+    });
+  }
+  return out.sort((a, b) => b.score - a.score);
+}
+function board(list, n) {
+  const medals = ["🥇", "🥈", "🥉"];
+  return list.slice(0, n).map((p, i) => `<div class="pl"><span class="${p.id === me.id ? "me" : ""}">${medals[i] || (i + 1) + "."} ${esc(p.name)}</span><b>${p.score}</b></div>`).join("");
+}
+
+function drawReveal(r) {
+  const Q = QUESTIONS[r.order[r.q]];
+  const perm = room.perm[r.q] || Q.o.map((_, k) => k);
+  const mine = r.answers && r.answers[r.q] && r.answers[r.q][me.id];
+  let msg = `<div class="msg bad">Javob bermadingiz</div>`;
+  if (mine) msg = mine.c === Q.a ? `<div class="msg ok">To'g'ri!</div>` : `<div class="msg bad">Noto'g'ri</div>`;
+  app.innerHTML = `
+  <div class="top"><span>Savol ${r.q + 1}/${r.order.length}</span></div>
+  <div class="card">${msg}<div class="q">${esc(Q.q)}</div>
+  ${perm.map(k => {
+    let c = "opt";
+    if (k === Q.a) c += " ok"; else if (mine && mine.c === k) c += " bad"; else c += " dim";
+    return `<button class="${c}" disabled>${esc(Q.o[k])}</button>`;
+  }).join("")}</div>
+  <div class="card"><b>Reyting</b>${board(scores(r), 5)}</div>
+  <div class="mut" style="text-align:center">Keyingi savol tez orada...</div>`;
+}
+
+function drawFinal(r) {
+  const isHost = r.host === me.id;
+  app.innerHTML = `<h2>Yakuniy natija</h2>
+  <div class="card">${board(scores(r), MAXP)}</div>
+  <button class="btn" id="hm">${isHost ? "Xonani yopish" : "Bosh sahifa"}</button>`;
+  $("#hm").onclick = leave;
+}
+
+/* ===== VAQT VA XONA EGASI MANTIQI ===== */
+function tick() {
+  if (!R) return;
+  if (R.phase === "question") {
+    const rem = Math.max(0, R.T * 1000 - (now() - R.start));
+    const tm = $("#tm"), tb = $("#tb");
+    if (tm) tm.textContent = Math.ceil(rem / 1000) + " s";
+    if (tb) tb.style.width = (rem / (R.T * 1000)) * 100 + "%";
+  }
+  if (R.host !== me.id) return;
+  const tag = R.phase + ":" + R.q;
+  if (room.busy === tag) return;
+  if (R.phase === "question") {
+    const got = Object.keys((R.answers && R.answers[R.q]) || {}).length;
+    const total = Object.keys(R.players || {}).length;
+    if (now() - R.start >= R.T * 1000 + 400 || got >= total) {
+      room.busy = tag;
+      room.ref.update({ phase: "reveal", rstart: now() });
+    }
+  } else if (R.phase === "reveal" && now() - R.rstart >= 4000) {
+    room.busy = tag;
+    if (R.q + 1 >= R.order.length) room.ref.update({ phase: "finished" });
+    else room.ref.update({ phase: "question", q: R.q + 1, start: now() });
+  }
+}
+
+home();
+</script>
+</body>
+</html>
