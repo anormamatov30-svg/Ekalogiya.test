@@ -7,39 +7,69 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
-:root{--bg:#0b0b0b;--card:#161616;--line:#3a2f0a;--gold:#f5c518;--txt:#f3f3f3;--mut:#9a9a9a;--ok:#1faa59;--bad:#d64545}
+:root{--ink:#07080a;--card:rgba(20,21,24,.84);--line:rgba(245,197,24,.2);--line2:#2b2b2e;--gold:#f5c518;--txt:#f2efe6;--mut:#9d9a91;--ok:#1faa59;--bad:#d64545;--serif:Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
-header{text-align:center;padding:18px 12px 10px;border-bottom:1px solid var(--line)}
-header .u{color:var(--gold);font-weight:800;letter-spacing:.06em;font-size:15px}
+html{background:var(--ink)}
+body{margin:0;color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;line-height:1.45}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+ radial-gradient(900px 520px at 88% -8%,rgba(245,197,24,.14),transparent 62%),
+ radial-gradient(760px 560px at -12% 108%,rgba(47,107,79,.22),transparent 62%),
+ linear-gradient(180deg,#0c0d10 0%,#06070a 100%)}
+#bg::after{content:"";position:absolute;inset:0;opacity:.07;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600' fill='none' stroke='%23f5c518' stroke-width='1'><path d='M0 30 Q75 16 150 30 T300 30 T450 30 T600 30' opacity='0.5'/><path d='M0 80 Q75 58 150 80 T300 80 T450 80 T600 80' opacity='0.4'/><path d='M0 130 Q75 120 150 130 T300 130 T450 130 T600 130' opacity='0.55'/><path d='M0 180 Q75 154 150 180 T300 180 T450 180 T600 180' opacity='0.35'/><path d='M0 230 Q75 214 150 230 T300 230 T450 230 T600 230' opacity='0.5'/><path d='M0 280 Q75 256 150 280 T300 280 T450 280 T600 280' opacity='0.4'/><path d='M0 330 Q75 318 150 330 T300 330 T450 330 T600 330' opacity='0.55'/><path d='M0 380 Q75 352 150 380 T300 380 T450 380 T600 380' opacity='0.35'/><path d='M0 430 Q75 412 150 430 T300 430 T450 430 T600 430' opacity='0.5'/><path d='M0 480 Q75 458 150 480 T300 480 T450 480 T600 480' opacity='0.4'/><path d='M0 530 Q75 520 150 530 T300 530 T450 530 T600 530' opacity='0.55'/><path d='M0 580 Q75 554 150 580 T300 580 T450 580 T600 580' opacity='0.35'/></svg>");background-size:600px 600px}
+header,main{position:relative;z-index:1}
+header{text-align:center;padding:20px 12px 14px;border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,rgba(245,197,24,.55),transparent) 1;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0))}
+header .u{color:var(--gold);font-family:var(--serif);font-weight:700;letter-spacing:.05em;font-size:16px}
 header .s{color:var(--mut);font-size:12px;margin-top:4px}
-main{max-width:560px;margin:0 auto;padding:16px}
-h2{color:var(--gold);margin:8px 0 14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:14px 16px;font-weight:700}
-.btn{background:var(--gold);color:#111;width:100%;margin-top:10px}
-.btn.alt{background:transparent;color:var(--gold);border:1px solid var(--gold)}
-input,select{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#0f0f0f;color:var(--txt);font:inherit;margin-top:8px}
-.opt{display:block;width:100%;text-align:left;background:#101010;color:var(--txt);border:1px solid var(--line);margin-top:10px;font-weight:500;line-height:1.35}
+main{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h2{color:var(--gold);font-family:var(--serif);font-weight:700;font-size:26px;margin:8px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 12px 32px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:14px 16px;font-weight:700;transition:transform .08s,filter .15s}
+button:active{transform:scale(.985)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn{background:linear-gradient(180deg,#ffd740,#f0b90b);color:#14110a;width:100%;margin-top:10px;box-shadow:0 6px 18px rgba(245,197,24,.18)}
+.btn:hover{filter:brightness(1.06)}
+.btn.alt{background:transparent;color:var(--gold);border:1px solid rgba(245,197,24,.7);box-shadow:none}
+.btn.stop{color:#ff9a9a;border-color:rgba(214,69,69,.75)}
+input,select{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line2);background:rgba(8,9,11,.85);color:var(--txt);font:inherit;margin-top:8px}
+.opt{display:block;width:100%;text-align:left;background:rgba(10,11,13,.85);color:var(--txt);border:1px solid var(--line2);margin-top:10px;font-weight:500;line-height:1.35}
 .opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}
 .opt.bad{background:var(--bad);border-color:var(--bad);color:#fff}
 .opt.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
 .opt.dim{opacity:.55}
-.q{font-size:18px;line-height:1.4;font-weight:600}
+.q{font-size:18px;line-height:1.45;font-weight:600}
 .top{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-bottom:10px;gap:8px}
-.bar{height:6px;background:#222;border-radius:3px;overflow:hidden;margin-bottom:12px}
-.bar i{display:block;height:100%;background:var(--gold);width:100%}
-.code{font-size:46px;letter-spacing:.2em;text-align:center;color:var(--gold);font-weight:800;margin:6px 0}
-.pl{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #222}
+.bar{height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#c99a0b,var(--gold));width:100%}
+.code{font-family:var(--serif);font-size:46px;letter-spacing:.2em;text-align:center;color:var(--gold);font-weight:800;margin:6px 0}
+.pl{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
 .pl:last-child{border:0}
 .me{color:var(--gold)}
 .mut{color:var(--mut);font-size:13px}
 .err{color:#ff7777;margin-top:8px;font-size:14px;min-height:18px}
 .msg{font-weight:700;margin:4px 0 8px}
 .msg.ok{color:#4be08a}.msg.bad{color:#ff7777}
+.win{text-align:center;padding:22px 14px 18px;border-radius:18px;border:1px solid rgba(245,197,24,.5);background:linear-gradient(180deg,rgba(245,197,24,.16),rgba(245,197,24,.03));margin-bottom:6px;box-shadow:0 12px 36px rgba(0,0,0,.4)}
+.win .k{color:var(--mut);font-size:13px}
+.win .n{font-family:var(--serif);font-size:30px;line-height:1.15;color:var(--gold);font-weight:700;margin:8px 0 4px;word-break:break-word}
+.win .p{font-size:15px}
+.note{background:rgba(214,69,69,.12);border:1px solid rgba(214,69,69,.4);color:#ffb3b3;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px;text-align:center}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:18px 0 14px}
+.pod .c{flex:1;max-width:172px;text-align:center;min-width:0}
+.pod .md{font-size:24px;line-height:1}
+.pod .nm{font-size:13px;font-weight:700;margin:4px 0 2px;word-break:break-word;line-height:1.2}
+.pod .sc{font-size:12px;color:var(--mut);margin-bottom:6px}
+.pod .st{border-radius:10px 10px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-size:26px;font-family:var(--serif);font-weight:800;color:#15120a}
+.pod .r1 .st{height:124px;background:linear-gradient(180deg,#ffe27a,#f5c518 58%,#b98a05)}
+.pod .r2 .st{height:92px;background:linear-gradient(180deg,#f1f3f6,#b9c0c9 58%,#8a919b)}
+.pod .r3 .st{height:70px;background:linear-gradient(180deg,#f2b987,#cd7f32 58%,#8a5420)}
+.cf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.cf i{position:absolute;top:-16px;width:8px;height:14px;opacity:.9;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.cf{display:none}button{transition:none}}
 </style>
 </head>
 <body>
+<div id="bg"></div>
 <header>
   <div class="u">BUXORO DAVLAT TEXNIKA UNIVERSITETI</div>
   <div class="s">Tuzuvchi: Normamatov A.</div>
@@ -149,7 +179,7 @@ function home(msg) {
 function solo(p) {
   const [a, b] = partRange(p);
   const order = shuffle([...Array(b - a).keys()].map(i => i + a));
-  let i = 0, score = 0, locked = false;
+  let i = 0, score = 0, locked = false, answered = 0, ended = false;
   function show() {
     if (i >= order.length) return soloResult();
     locked = false;
@@ -160,19 +190,24 @@ function solo(p) {
     <div class="bar"><i style="width:${(i / order.length) * 100}%"></i></div>
     <div class="card"><div class="q">${esc(Q.q)}</div>
     ${perm.map(k => `<button class="opt" data-k="${k}">${esc(Q.o[k])}</button>`).join("")}</div>
-    <button class="btn alt" id="bx">Chiqish</button>`;
-    $("#bx").onclick = () => home();
+    <button class="btn alt stop" id="bx">To'xtatish</button>`;
+    $("#bx").onclick = () => {
+      if (!confirm("Testni to'xtatib, hozirgi natijani ko'rasizmi?")) return;
+      ended = true;
+      if (answered === 0) home(); else soloResult(true);
+    };
     app.querySelectorAll(".opt").forEach(btn => btn.onclick = () => {
-      if (locked) return; locked = true;
+      if (locked) return; locked = true; answered++;
       const k = +btn.dataset.k;
       app.querySelectorAll(".opt").forEach(x => { if (+x.dataset.k === Q.a) x.classList.add("ok"); });
       if (k === Q.a) score++; else btn.classList.add("bad");
-      setTimeout(() => { i++; show(); }, 900);
+      setTimeout(() => { if (ended) return; i++; show(); }, 900);
     });
   }
-  function soloResult() {
-    const pc = Math.round((score / order.length) * 100);
-    app.innerHTML = `<h2>Natija</h2><div class="card"><div class="code" style="letter-spacing:0">${score}/${order.length}</div><div class="mut" style="text-align:center">${pc}% to'g'ri javob</div></div>
+  function soloResult(stopped) {
+    const tot = stopped ? answered : order.length;
+    const pc = tot ? Math.round((score / tot) * 100) : 0;
+    app.innerHTML = `<h2>Natija</h2><div class="card"><div class="code" style="letter-spacing:0">${score}/${tot}</div><div class="mut" style="text-align:center">${pc}% to'g'ri javob${stopped ? " (test to'xtatildi)" : ""}</div></div>
     <button class="btn" id="ag">Qayta ishlash</button><button class="btn alt" id="hm">Bosh sahifa</button>`;
     $("#ag").onclick = () => solo(p);
     $("#hm").onclick = () => home();
@@ -217,6 +252,7 @@ async function joinRoom(n, code) {
     me.id = id;
     setName(n);
     if (!known) await db.ref(`rooms/${code}/players/${me.id}`).set({ name: n });
+    else await db.ref(`rooms/${code}/players/${me.id}/left`).remove();
     enter(code);
   } catch (e) { err("Xato: " + e.message); }
 }
@@ -293,6 +329,26 @@ function drawLobby(r) {
   };
 }
 
+function stopBtn() {
+  return `<button class="btn alt stop" id="stp">${R.host === me.id ? "Testni to'xtatish" : "To'xtatish"}</button>`;
+}
+function bindStop() {
+  const b = $("#stp"); if (!b) return;
+  b.onclick = () => {
+    if (!R) return;
+    if (R.host === me.id) {
+      if (!confirm("Test hamma uchun to'xtatiladi va hozirgi natijalar e'lon qilinadi. Davom etasizmi?")) return;
+      room.stopping = true;
+      const endq = R.phase === "reveal" ? R.q + 1 : R.q;
+      room.ref.update({ phase: "finished", stopped: true, endq });
+    } else {
+      if (!confirm("Siz testdan chiqasiz, boshqa ishtirokchilar davom etadi. Davom etasizmi?")) return;
+      db.ref(`${room.base}/players/${me.id}/left`).set(true);
+      leave();
+    }
+  };
+}
+
 function drawQuestion(r) {
   const Q = QUESTIONS[r.order[r.q]];
   const perm = (room.perm[r.q] = room.perm[r.q] || shuffle(Q.o.map((_, k) => k)));
@@ -300,8 +356,10 @@ function drawQuestion(r) {
   <div class="top"><span>Savol ${r.q + 1}/${r.order.length}</span><span id="ac"></span><span id="tm"></span></div>
   <div class="bar"><i id="tb"></i></div>
   <div class="card"><div class="q">${esc(Q.q)}</div>
-  ${perm.map(k => `<button class="opt" data-k="${k}">${esc(Q.o[k])}</button>`).join("")}</div>`;
+  ${perm.map(k => `<button class="opt" data-k="${k}">${esc(Q.o[k])}</button>`).join("")}</div>
+  ${stopBtn()}`;
   app.querySelectorAll(".opt").forEach(btn => btn.onclick = () => answer(+btn.dataset.k, btn));
+  bindStop();
 }
 function answer(k, btn) {
   if (!R || R.phase !== "question" || room.choice !== null) return;
@@ -311,11 +369,13 @@ function answer(k, btn) {
   app.querySelectorAll(".opt").forEach(x => x.classList.add(x === btn ? "sel" : "dim"));
   room.ref.child(`answers/${R.q}/${me.id}`).set({ c: k, t: el });
 }
+function activeIds(r) { return Object.keys(r.players || {}).filter(id => !r.players[id].left); }
 function updateAnswered(r) {
   const el = $("#ac"); if (!el) return;
-  const got = Object.keys((r.answers && r.answers[r.q]) || {}).length;
-  el.textContent = `Javob berdi: ${got}/${Object.keys(r.players || {}).length}`;
-  const mine = r.answers && r.answers[r.q] && r.answers[r.q][me.id];
+  const A = (r.answers && r.answers[r.q]) || {};
+  const act = activeIds(r);
+  el.textContent = `Javob berdi: ${act.filter(id => A[id]).length}/${act.length}`;
+  const mine = A[me.id];
   if (mine && room.choice === null) {
     room.choice = mine.c;
     app.querySelectorAll(".opt").forEach(x => x.classList.add(+x.dataset.k === mine.c ? "sel" : "dim"));
@@ -323,9 +383,10 @@ function updateAnswered(r) {
 }
 
 function scores(r) {
-  const out = Object.keys(r.players || {}).map(id => ({ id, name: r.players[id].name, score: 0 }));
-  const last = r.phase === "finished" ? r.order.length - 1 : r.q;
-  const upto = r.phase === "question" ? r.q - 1 : last;
+  const out = Object.keys(r.players || {}).map(id => ({ id, name: r.players[id].name, left: !!r.players[id].left, score: 0 }));
+  let upto;
+  if (r.phase === "finished") upto = (r.endq !== undefined ? r.endq : r.order.length) - 1;
+  else upto = r.phase === "question" ? r.q - 1 : r.q;
   for (let q = 0; q <= upto; q++) {
     const A = (r.answers && r.answers[q]) || {};
     const Q = QUESTIONS[r.order[q]];
@@ -334,11 +395,13 @@ function scores(r) {
       if (x && x.c === Q.a) p.score += 500 + Math.round(500 * Math.max(0, 1 - x.t / (r.T * 1000)));
     });
   }
-  return out.sort((a, b) => b.score - a.score);
+  out.sort((a, b) => b.score - a.score);
+  out.forEach((p, i) => { p.rank = i > 0 && p.score === out[i - 1].score ? out[i - 1].rank : i + 1; });
+  return out;
 }
+const MEDALS = ["🥇", "🥈", "🥉"];
 function board(list, n) {
-  const medals = ["🥇", "🥈", "🥉"];
-  return list.slice(0, n).map((p, i) => `<div class="pl"><span class="${p.id === me.id ? "me" : ""}">${medals[i] || (i + 1) + "."} ${esc(p.name)}</span><b>${p.score}</b></div>`).join("");
+  return list.slice(0, n).map(p => `<div class="pl"><span class="${p.id === me.id ? "me" : ""}">${MEDALS[p.rank - 1] || p.rank + "."} ${esc(p.name)}${p.left ? ' <span class="mut">(chiqib ketgan)</span>' : ""}</span><b>${p.score}</b></div>`).join("");
 }
 
 function drawReveal(r) {
@@ -355,16 +418,59 @@ function drawReveal(r) {
     if (k === Q.a) c += " ok"; else if (mine && mine.c === k) c += " bad"; else c += " dim";
     return `<button class="${c}" disabled>${esc(Q.o[k])}</button>`;
   }).join("")}</div>
-  <div class="card"><b>Reyting</b>${board(scores(r), 5)}</div>
-  <div class="mut" style="text-align:center">Keyingi savol tez orada...</div>`;
+  <div class="card"><b>Reyting</b>${board(scores(r).filter(p => !p.left), 5)}</div>
+  <div class="mut" style="text-align:center">Keyingi savol tez orada...</div>
+  ${stopBtn()}`;
+  bindStop();
+}
+
+function confetti() {
+  try {
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const box = document.createElement("div"); box.className = "cf";
+    const cols = ["#f5c518", "#ffe27a", "#ffffff", "#2f9e6b", "#c99a0b"];
+    for (let k = 0; k < 44; k++) {
+      const i = document.createElement("i");
+      i.style.left = Math.random() * 100 + "%";
+      i.style.background = cols[k % cols.length];
+      i.style.animationDuration = 2.6 + Math.random() * 2.4 + "s";
+      i.style.animationDelay = Math.random() * 1.2 + "s";
+      i.style.transform = "rotate(" + Math.random() * 360 + "deg)";
+      box.appendChild(i);
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 7000);
+  } catch (e) {}
 }
 
 function drawFinal(r) {
   const isHost = r.host === me.id;
-  app.innerHTML = `<h2>Yakuniy natija</h2>
-  <div class="card">${board(scores(r), MAXP)}</div>
-  <button class="btn" id="hm">${isHost ? "Xonani yopish" : "Bosh sahifa"}</button>`;
+  const list = scores(r);
+  const has = list.length && list[0].score > 0;
+  const winners = has ? list.filter(p => p.rank === 1) : [];
+  const done = r.endq !== undefined ? r.endq : r.order.length;
+  let html = `<h2>Yakuniy natija</h2>`;
+  if (r.stopped) html += `<div class="note">Test xona egasi tomonidan to'xtatildi. Natijalar ${done}/${r.order.length} ta savol bo'yicha.</div>`;
+  if (has) {
+    html += `<div class="win"><div class="k">${winners.length > 1 ? "G'oliblar" : "G'olib"}</div>
+      <div class="n">🏆 ${winners.map(p => esc(p.name)).join(" va ")}</div>
+      <div class="p">${winners[0].score} ball</div></div>`;
+    const pod = list.slice(0, 3);
+    const seq = [pod[1], pod[0], pod[2]].filter(Boolean);
+    html += `<div class="pod">${seq.map(p => {
+      const rk = Math.min(p.rank, 3);
+      return `<div class="c r${rk}"><div class="md">${MEDALS[rk - 1]}</div><div class="nm ${p.id === me.id ? "me" : ""}">${esc(p.name)}</div><div class="sc">${p.score} ball</div><div class="st">${p.rank}</div></div>`;
+    }).join("")}</div>`;
+    const my = list.find(p => p.id === me.id);
+    if (my) html += `<div class="card" style="text-align:center">Sizning natijangiz: <b class="me">${my.rank}-o'rin</b> · ${my.score} ball</div>`;
+    if (list.length > 3) html += `<div class="card"><b>Boshqa ishtirokchilar</b>${board(list.slice(3).map(p => p), 99)}</div>`;
+  } else {
+    html += `<div class="card"><div class="mut" style="margin-bottom:8px">Hali hech kim to'g'ri javob bermadi, g'olib aniqlanmadi.</div>${board(list, MAXP)}</div>`;
+  }
+  html += `<button class="btn" id="hm">${isHost ? "Xonani yopish" : "Bosh sahifa"}</button>`;
+  app.innerHTML = html;
   $("#hm").onclick = leave;
+  if (has) confetti();
 }
 
 /* ===== VAQT VA XONA EGASI MANTIQI ===== */
@@ -376,13 +482,14 @@ function tick() {
     if (tm) tm.textContent = Math.ceil(rem / 1000) + " s";
     if (tb) tb.style.width = (rem / (R.T * 1000)) * 100 + "%";
   }
-  if (R.host !== me.id) return;
+  if (R.host !== me.id || room.stopping) return;
   const tag = R.phase + ":" + R.q;
   if (room.busy === tag) return;
   if (R.phase === "question") {
-    const got = Object.keys((R.answers && R.answers[R.q]) || {}).length;
-    const total = Object.keys(R.players || {}).length;
-    if (now() - R.start >= R.T * 1000 + 400 || got >= total) {
+    const A = (R.answers && R.answers[R.q]) || {};
+    const act = activeIds(R);
+    const got = act.filter(id => A[id]).length;
+    if (now() - R.start >= R.T * 1000 + 400 || got >= act.length) {
       room.busy = tag;
       room.ref.update({ phase: "reveal", rstart: now() });
     }
