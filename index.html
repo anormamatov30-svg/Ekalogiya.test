@@ -80,6 +80,10 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const getName = () => { try { return localStorage.getItem("qname") || ""; } catch (e) { return ""; } };
 const setName = n => { try { localStorage.setItem("qname", n); } catch (e) {} };
+/* Seans: o'yinchi tasodifan chiqib ketsa, qaytib kirishi uchun */
+const getSess = () => { try { const s = JSON.parse(localStorage.getItem("qsess") || "null"); return s && s.code && s.id ? s : null; } catch (e) { return null; } };
+const saveSess = code => { try { localStorage.setItem("qsess", JSON.stringify({ code, id: me.id })); } catch (e) {} };
+const clearSess = () => { try { localStorage.removeItem("qsess"); } catch (e) {} };
 function partRange(p) {
   if (!p) return [0, N];
   const size = Math.ceil(N / PARTS);
@@ -196,27 +200,48 @@ async function joinRoom(n, code) {
   try {
     const r = (await db.ref("rooms/" + code).once("value")).val();
     if (!r) return err("Bunday xona topilmadi");
-    if (r.phase !== "lobby") return err("O'yin allaqachon boshlangan");
-    if (Object.keys(r.players || {}).length >= MAXP) return err("Xona to'lgan (" + MAXP + " kishi)");
+    const players = r.players || {};
+    let id = me.id, known = false;
+    const sess = getSess();
+    if (sess && sess.code === code && players[sess.id]) { id = sess.id; known = true; }
+    else if (r.phase !== "lobby") {
+      /* boshqa qurilma/brauzerdan qaytish: ism bo'yicha topamiz */
+      const ln = n.trim().toLowerCase();
+      const f = Object.keys(players).find(k => String(players[k].name || "").trim().toLowerCase() === ln);
+      if (f) { id = f; known = true; }
+    }
+    if (!known) {
+      if (r.phase !== "lobby") return err("O'yin allaqachon boshlangan. Qaytish uchun o'yin boshida kiritgan ismingizni yozing");
+      if (Object.keys(players).length >= MAXP) return err("Xona to'lgan (" + MAXP + " kishi)");
+    }
+    me.id = id;
     setName(n);
-    await db.ref(`rooms/${code}/players/${me.id}`).set({ name: n });
+    if (!known) await db.ref(`rooms/${code}/players/${me.id}`).set({ name: n });
     enter(code);
   } catch (e) { err("Xato: " + e.message); }
 }
-function enter(code) {
+async function enter(code) {
   cleanup();
   room.code = code;
   room.base = "rooms/" + code;
   room.perm = {};
   room.ref = db.ref(room.base);
-  db.ref(`${room.base}/players/${me.id}`).onDisconnect().remove();
-  room.ref.once("value").then(s => { if (s.val() && s.val().host === me.id) room.ref.onDisconnect().remove(); });
+  saveSess(code);
+  let snap = null;
+  try { snap = (await room.ref.once("value")).val(); } catch (e) {}
+  if (!snap) { clearSess(); return home("Xona topilmadi"); }
+  if (snap.phase === "lobby") {
+    /* faqat kutish zalida: chiqib ketsa o'chiriladi. O'yin boshlangach o'chirilmaydi, qaytib kira oladi */
+    db.ref(`${room.base}/players/${me.id}`).onDisconnect().remove();
+    if (snap.host === me.id) room.ref.onDisconnect().remove();
+  } else room.released = true;
   room.cb = room.ref.on("value", s => onRoom(s.val()));
   room.timer = setInterval(tick, 300);
 }
 function leave() {
   const base = room.base, host = R && R.host === me.id;
   const inLobby = R && R.phase === "lobby";
+  clearSess();
   cleanup();
   if (db && base) {
     if (host) db.ref(base).remove();
@@ -227,7 +252,7 @@ function leave() {
 
 function onRoom(r) {
   R = r;
-  if (!r) { const had = room.code; if (had) home("Xona yopildi"); return; }
+  if (!r) { const had = room.code; if (had) { clearSess(); home("Xona yopildi"); } return; }
   if (r.phase !== "lobby" && !room.released) {
     room.released = true;
     db.ref(`${room.base}/players/${me.id}`).onDisconnect().cancel();
@@ -368,7 +393,29 @@ function tick() {
   }
 }
 
-home();
+/* ===== SAYT QAYTA OCHILGANDA XONAGA AVTOMATIK QAYTISH ===== */
+async function resume() {
+  const sess = getSess();
+  if (!sess || !db) return home();
+  app.innerHTML = `<div class="mut" style="text-align:center;margin-top:40px">Xonaga qaytilmoqda...</div>`;
+  try {
+    const r = await Promise.race([
+      db.ref("rooms/" + sess.code).once("value").then(x => x.val()),
+      new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 8000))
+    ]);
+    if (!r) { clearSess(); return home(); }
+    me.id = sess.id;
+    const players = r.players || {};
+    if (players[sess.id]) return enter(sess.code);
+    const nm = getName();
+    if (r.phase === "lobby" && nm && Object.keys(players).length < MAXP) {
+      await db.ref(`rooms/${sess.code}/players/${me.id}`).set({ name: nm });
+      return enter(sess.code);
+    }
+    clearSess(); home();
+  } catch (e) { home("Xonaga qaytib bo'lmadi. Internetni tekshiring"); }
+}
+resume();
 </script>
 </body>
 </html>
